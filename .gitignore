@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.claude/
+
+# intermediate experiment checkpoints (only final ckpt.pt is the deliverable)
+starter/ckpt_*.pt
+
+# superseded tokenizer files (only bpe_merges.json, the one actually loaded, is kept)
+starter/bpe_merges_1280.json
+starter/bpe_merges_768_backup.json

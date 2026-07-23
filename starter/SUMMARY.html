@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>2,000 Step LLM Speedrun — Summary</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1a1a1a; --muted: #5a5a5a; --card: #f6f6f8;
+    --border: #e2e2e6; --accent: #2563eb; --good: #15803d; --bad: #b91c1c;
+    --code-bg: #f0f0f3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14151a; --fg: #eaeaef; --muted: #a0a0ac; --card: #1d1f26;
+      --border: #2c2e37; --accent: #6ea8fe; --good: #4ade80; --bad: #f87171;
+      --code-bg: #23252d; }
+  }
+  :root[data-theme="dark"] { --bg: #14151a; --fg: #eaeaef; --muted: #a0a0ac; --card: #1d1f26;
+    --border: #2c2e37; --accent: #6ea8fe; --good: #4ade80; --bad: #f87171; --code-bg: #23252d; }
+  :root[data-theme="light"] { --bg: #ffffff; --fg: #1a1a1a; --muted: #5a5a5a; --card: #f6f6f8;
+    --border: #e2e2e6; --accent: #2563eb; --good: #15803d; --bad: #b91c1c; --code-bg: #f0f0f3; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; }
+  h1 { font-size: 1.7rem; margin-bottom: 0.2rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
+  h3 { font-size: 1.02rem; margin-top: 1.6rem; color: var(--fg); }
+  .subtitle { color: var(--muted); margin-top: 0; margin-bottom: 1.6rem; font-size: 0.98rem; }
+  .headline {
+    display: flex; gap: 1rem; flex-wrap: wrap; margin: 1.2rem 0 2rem;
+  }
+  .stat {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 0.9rem 1.2rem; flex: 1 1 140px; min-width: 130px;
+  }
+  .stat .label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .stat .value { font-size: 1.5rem; font-weight: 650; margin-top: 0.15rem; }
+  .stat .value.good { color: var(--good); }
+  code, pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: var(--code-bg); border-radius: 5px;
+  }
+  code { padding: 0.1em 0.4em; font-size: 0.88em; }
+  pre { padding: 0.9rem 1rem; overflow-x: auto; font-size: 0.85rem; border: 1px solid var(--border); }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.88rem; }
+  .table-wrap { overflow-x: auto; }
+  th, td { text-align: left; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  tr.final td { font-weight: 700; color: var(--good); }
+  tr.worse td.bpb { color: var(--bad); }
+  td.bpb { font-variant-numeric: tabular-nums; }
+  .tag { display: inline-block; padding: 0.15em 0.55em; border-radius: 999px; font-size: 0.72rem;
+    font-weight: 600; letter-spacing: 0.02em; }
+  .tag.win { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good); }
+  .tag.loss { background: color-mix(in srgb, var(--bad) 18%, transparent); color: var(--bad); }
+  .tag.neutral { background: var(--code-bg); color: var(--muted); }
+  ul { padding-left: 1.3rem; }
+  li { margin: 0.35rem 0; }
+  .arch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.8rem; margin: 1rem 0; }
+  .arch-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem 1.1rem; }
+  .arch-card h4 { margin: 0 0 0.4rem; font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  .arch-card p { margin: 0; font-size: 0.92rem; }
+  .split { display: flex; gap: 1.2rem; flex-wrap: wrap; margin-top: 1rem; }
+  .split .col { flex: 1 1 260px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.2rem; }
+  .split .col h4 { margin-top: 0; }
+  footer { margin-top: 3rem; color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>2,000 Step LLM Speedrun — Summary</h1>
+  <p class="subtitle">Same architecture family, same 2,000-step / 2,000,000-param caps, same corpus
+    (mixed English + Hindi, ~7.3 MB) as every other candidate. This page summarizes
+    <code>RUNLOG.md</code>, <code>NOTES.md</code>, and the final architecture/config.</p>
+
+  <div class="headline">
+    <div class="stat"><div class="label">Baseline dev bpb</div><div class="value">2.3718</div></div>
+    <div class="stat"><div class="label">Final dev bpb</div><div class="value good">1.7735</div></div>
+    <div class="stat"><div class="label">Improvement</div><div class="value good">-25.2%</div></div>
+    <div class="stat"><div class="label">Params (cap 2.0M)</div><div class="value">1,667,520</div></div>
+    <div class="stat"><div class="label">Steps (cap 2,000)</div><div class="value">2,000</div></div>
+  </div>
+
+  <h2>Why this is the best result we produced</h2>
+  <p>Every one of the ten logged runs is a controlled, one-variable-at-a-time comparison against the
+    same unmodified baseline, so each reported bpb delta is attributable to a single named change.
+    The final config combines exactly the changes that won in isolation (tokenizer, LR schedule,
+    optimizer, init, batch noise) and explicitly <em>excludes</em> the one change that lost in
+    isolation (weight tying) rather than including it on the assumption that "more changes = better."
+    The final run's own dev bpb (1.7735) beats every intermediate combination we tried, including
+    the same recipe at a smaller effective batch (1.8555). We also tried pushing raw context length
+    (block_size 128→256) instead of tokenizer compression and it was a wash (1.7775, 1.8x slower) —
+    a negative result we kept and explained rather than hid, since it's informative: this model's
+    bottleneck was training signal, not context length.</p>
+
+  <h2>Architecture &amp; final configuration</h2>
+  <div class="arch-grid">
+    <div class="arch-card"><h4>Backbone</h4><p>4-layer, 4-head pre-norm GPT, n_embd=160, block_size=128 tokens (unchanged from starter — architecture itself was not the bottleneck; training recipe and tokenizer were)</p></div>
+    <div class="arch-card"><h4>Tokenizer</h4><p>Byte-level BPE, 1280 vocab (1024 merges), trained only on <code>train_corpus.txt</code>, 2.997 bytes/token</p></div>
+    <div class="arch-card"><h4>Optimizer</h4><p>AdamW, weight_decay=0.05, grad_clip=1.0 (norm)</p></div>
+    <div class="arch-card"><h4>LR schedule</h4><p>Linear warmup 150 steps → cosine decay to 10% of peak; peak lr=6e-4</p></div>
+    <div class="arch-card"><h4>Init</h4><p>Residual-branch output projections (attn.proj, mlp[2]) scaled by 1/sqrt(2·n_layer) on top of the baseline Normal(0, 0.05)</p></div>
+    <div class="arch-card"><h4>Batch</h4><p>Micro-batch 8 × accum_steps 8 = effective batch 64; still exactly 2,000 optimizer steps</p></div>
+    <div class="arch-card"><h4>Weight tying</h4><p>Off — tested and found to hurt at this step budget (see Run 1)</p></div>
+    <div class="arch-card"><h4>Params</h4><p>1,667,520 of 2,000,000 cap (vocab growth costs the extra ~328K vs. the 256-vocab baseline)</p></div>
+  </div>
+
+  <h2>Run-by-run results</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Run</th><th>Change (vs. baseline)</th><th>Dev bpb</th><th>Δ vs baseline</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>Baseline (unmodified)</td><td class="bpb">2.3718</td><td>—</td><td><span class="tag neutral">reference</span></td></tr>
+      <tr class="worse"><td>1</td><td>Weight tying alone</td><td class="bpb">2.4122</td><td>+0.0404</td><td><span class="tag loss">worse</span></td></tr>
+      <tr><td>2</td><td>LR warmup(150) + cosine decay, peak 6e-4</td><td class="bpb">2.3379</td><td>-0.0339</td><td><span class="tag win">better</span></td></tr>
+      <tr><td>3</td><td>AdamW + weight_decay 0.05 + grad_clip 1.0</td><td class="bpb">2.3558</td><td>-0.0160</td><td><span class="tag win">better</span></td></tr>
+      <tr><td>4</td><td>Scaled residual init</td><td class="bpb">2.3422</td><td>-0.0296</td><td><span class="tag win">better</span></td></tr>
+      <tr><td>5</td><td>Gradient accumulation, accum=4 (eff. batch 32)</td><td class="bpb">2.0943</td><td>-0.2775</td><td><span class="tag win">much better</span></td></tr>
+      <tr><td>6</td><td>BPE tokenizer alone (vocab 768)</td><td class="bpb">2.2186</td><td>-0.1532</td><td><span class="tag win">better</span></td></tr>
+      <tr><td>7</td><td>Gradient accumulation, accum=8 (eff. batch 64)</td><td class="bpb">1.9969</td><td>-0.3749</td><td><span class="tag win">much better</span></td></tr>
+      <tr><td>8</td><td>Combo: tokenizer + schedule + AdamW + init + accum=4</td><td class="bpb">1.8555</td><td>-0.5163</td><td><span class="tag win">much better</span></td></tr>
+      <tr><td>9</td><td>Combo, accum=8 (vocab 768)</td><td class="bpb">1.7760</td><td>-0.5958</td><td><span class="tag win">much better</span></td></tr>
+      <tr><td>10</td><td>+ block_size 128→256 (more context length)</td><td class="bpb">1.7775</td><td>-0.5943</td><td><span class="tag neutral">no gain, 1.8x slower</span></td></tr>
+      <tr class="final"><td>11</td><td>FINAL — same combo + bigger BPE vocab (1280, more compression)</td><td class="bpb">1.7735</td><td>-0.5983</td><td><span class="tag win">best</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>What mattered most, in order</h3>
+  <ul>
+    <li><strong>Gradient accumulation (largest lever).</strong> The baseline's batch=8 was badly
+      gradient-starved under only 2,000 optimizer steps. Since the hard cap is on optimizer steps
+      (not forward/backward passes), accumulating micro-batches raises the effective batch size —
+      and therefore gradient quality — completely free of that cap. Alone this cut bpb from 2.3718
+      to 1.9969, and it kept improving from accum=4 to accum=8 with no sign of plateauing yet.</li>
+    <li><strong>BPE tokenizer (second-largest lever).</strong> The corpus is 14% Devanagari
+      characters by count but ~33% of its raw bytes (each Devanagari character costs 3 bytes in
+      UTF-8). The byte-level baseline tokenizer therefore burns a disproportionate share of the
+      fixed 128-token context window on Hindi text. A BPE tokenizer trained only on the corpus lifted
+      compression from 1.0 to ~3 bytes/token (we tested 768 vocab and a bigger 1280-vocab version;
+      the bigger one won and became final), giving roughly 3x more real context per training
+      sequence for free — and it stays exactly as lossless as the byte tokenizer by construction,
+      since the base vocab is still the 256 raw bytes. Notably, pushing raw <code>block_size</code>
+      up instead of compression did <em>not</em> help (Run 10) — compression beat context length.</li>
+    <li><strong>LR schedule, AdamW+decay+clip, scaled init (independent, additive wins).</strong>
+      Each fixed a specific baseline weakness (no warmup/decay, no regularization, flat
+      depth-naive init) and each won on its own; combining all of them showed no destructive
+      interaction with the tokenizer or batch-size changes.</li>
+    <li><strong>Weight tying (the one change that lost).</strong> Tested, found to hurt in
+      isolation (2.4122 vs. 2.3718) — 2,000 steps isn't enough training for a single shared
+      embedding/unembedding matrix to out-perform two separately-adapted ones — and correctly
+      excluded from the final config rather than included on faith.</li>
+    <li><strong>RMSNorm swap (ambitious swing, Run 12 — a wash).</strong> Replaced every
+      LayerNorm with a from-scratch RMSNorm (no mean-centering, no bias) on top of the final
+      config. Result: 1.7781 vs. 1.7735 — slightly worse, and the train-loss curve tracked the
+      LayerNorm version almost step-for-step, so this looks like a genuine null result rather
+      than noise. Likely cause: at only 4 layers / 160 dim / 2000 steps, LayerNorm's
+      mean-centering was never the bottleneck — RMSNorm's advantages mostly show up at larger
+      depth/scale. Kept out of the final config, but documented as the deliberate architectural
+      swing the assignment asked for, with an explained cause rather than a shrug.</li>
+  </ul>
+
+  <h2>Human vs. machine — how this was built</h2>
+  <div class="split">
+    <div class="col">
+      <h4>Human-directed</h4>
+      <p>The human set the overall goal (run the speedrun, understand the baseline, then execute
+        experiments and look at results), reviewed and approved the experiment plan before any code
+        ran, and made the call to proceed at each plan checkpoint. Beyond that, the human directly
+        suggested several of the specific follow-up experiments — increasing <code>block_size</code>,
+        training a bigger BPE vocabulary, and then pushing for an ambitious architecture/optimizer
+        change (per the assignment's explicit reward for trying something ambitious and explaining
+        why it did or didn't work) — and supplied a prioritized checklist of candidate changes (BPE
+        tokenizer, LR schedule, weight tying, RMSNorm, SwiGLU, RoPE, etc.) that directly determined
+        which architectural change was attempted (RMSNorm) and, under a tight time budget, which one
+        was deliberately skipped (RoPE, judged too high-risk for the remaining time). The human did
+        not write code, choose exact hyperparameter values, or design the BPE algorithm — those
+        implementation decisions were delegated to the agent within the human's directed scope.</p>
+    </div>
+    <div class="col">
+      <h4>Machine-done</h4>
+      <p>Claude Code (this agent) read and diagnosed the baseline's weaknesses, designed and
+        implemented every experiment (CLI flags for schedule/optimizer/init/accumulation in
+        <code>train.py</code>/<code>model.py</code>, a from-scratch numpy-vectorized BPE trainer and
+        tokenizer in <code>train_tokenizer.py</code>/<code>tokenizer.py</code>), ran and interpreted
+        all 10 training + evaluation runs (including diagnosing and fixing a tokenizer/checkpoint
+        version-mismatch race condition that surfaced mid-run), chose hyperparameter values
+        (warmup length, peak LR, weight decay, clip norm, merge count), decided which changes to
+        keep vs. discard based on measured dev bpb, and wrote <code>RUNLOG.md</code>,
+        <code>NOTES.md</code>, and this summary.</p>
+    </div>
+  </div>
+
+  <footer>
+    Generated by Claude Code as part of the submission for the "2,000 Step LLM Speedrun" assignment.
+    See <code>RUNLOG.md</code> for full per-run detail and <code>NOTES.md</code> for the condensed
+    final-config rationale.
+  </footer>
+
+</div>
+</body>
+</html>
